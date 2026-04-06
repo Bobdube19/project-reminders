@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#ffffff"/>
+<title>Project Reminders</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; min-height: 100vh; padding: 1rem; color: #1a1a1a; }
+  .app { max-width: 600px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 1.25rem; color: #1a1a1a; }
+  .header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+  .mic-btn { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #ddd; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .mic-btn:active { transform: scale(0.95); }
+  .mic-btn.listening { background: #fff5f2; border-color: #D85A30; animation: pulse 1.2s infinite; }
+  .mic-btn svg { width: 24px; height: 24px; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  .status { font-size: 13px; color: #888; display: flex; align-items: center; gap: 6px; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1D9E75; display: inline-block; }
+  .status-dot.red { background: #D85A30; }
+  .transcript-box { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; min-height: 50px; font-size: 14px; color: #555; display: flex; align-items: center; gap: 10px; }
+  .transcript-text { flex: 1; }
+  .type-row { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+  .type-row input { flex: 1; border: 1px solid #e5e5e5; border-radius: 10px; padding: 10px 14px; font-size: 14px; background: #fff; color: #1a1a1a; outline: none; }
+  .type-row input:focus { border-color: #378ADD; }
+  .send-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-size: 14px; cursor: pointer; color: #1a1a1a; white-space: nowrap; }
+  .send-btn:active { background: #f0f0f0; }
+  .section-label { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .project-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 12px; }
+  .project-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: #E6F1FB; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #185FA5; flex-shrink: 0; }
+  .project-name { font-size: 15px; font-weight: 600; color: #1a1a1a; }
+  .project-dates { font-size: 12px; color: #888; margin-top: 2px; }
+  .badge { font-size: 11px; padding: 2px 9px; border-radius: 99px; margin-left: auto; background: #EAF3DE; color: #3B6D11; font-weight: 500; }
+  .gcal-row { margin: 4px 0 10px; display: flex; justify-content: flex-end; }
+  .gcal-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 5px 11px; border-radius: 8px; border: 1px solid #B5D4F4; background: #E6F1FB; color: #185FA5; text-decoration: none; cursor: pointer; }
+  .gcal-btn svg { width: 13px; height: 13px; }
+  .reminders-list { display: flex; flex-direction: column; gap: 7px; }
+  .reminder-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; background: #f8f8f6; border-radius: 10px; font-size: 13px; }
+  .rdot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .dot-up { background: #D85A30; }
+  .dot-done { background: #bbb; }
+  .rtext { flex: 1; color: #1a1a1a; line-height: 1.5; }
+  .rdate { font-size: 11px; color: #999; }
+  .r-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .gcal-small { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; border-radius: 7px; border: 1px solid #B5D4F4; background: #E6F1FB; color: #185FA5; text-decoration: none; white-space: nowrap; }
+  .gcal-small svg { width: 11px; height: 11px; }
+  .done-btn { background: none; border: none; cursor: pointer; font-size: 14px; color: #bbb; padding: 0 2px; }
+  .empty { text-align: center; padding: 2.5rem 1rem; color: #aaa; font-size: 14px; line-height: 1.8; }
+  .hint { font-size: 12px; color: #bbb; text-align: center; margin-top: 1rem; line-height: 1.7; }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+  .overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 16px; padding: 1.4rem; width: 100%; max-width: 340px; }
+  .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 1rem; }
+  .modal label { font-size: 12px; color: #888; display: block; margin-bottom: 4px; }
+  .modal input { width: 100%; border: 1px solid #e5e5e5; border-radius: 8px; padding: 9px 12px; font-size: 14px; margin-bottom: 12px; outline: none; color: #1a1a1a; }
+  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  .modal-btns button { padding: 8px 18px; border-radius: 8px; border: 1px solid #ddd; background: #fff; font-size: 14px; cursor: pointer; }
+  .modal-btns .confirm { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <button class="mic-btn" id="micBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="9" y="2" width="6" height="12" rx="3"/>
+        <path d="M5 10a7 7 0 0 0 14 0"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+        <line x1="8" y1="22" x2="16" y2="22"/>
+      </svg>
+    </button>
+    <h1>Project Reminders</h1>
+    <div class="status"><span class="status-dot" id="sDot"></span><span id="sLabel">Ready</span></div>
+  </div>
+
+  <div class="transcript-box">
+    <span class="transcript-text" id="tText" style="font-style:italic;color:#aaa">Tap the mic and speak...</span>
+  </div>
+
+  <div class="type-row">
+    <input type="text" id="typeIn" placeholder='Or type: "Create project MR.Smith, due Aug 8-15 2026"' />
+    <button class="send-btn" id="sendBtn">Send ↗</button>
+  </div>
+
+  <div class="section-label">Projects & Reminders</div>
+  <div id="grid"><div class="empty">No projects yet.<br>Try: "Create a project called MR.Smith"</div></div>
+
+  <p class="hint">Say things like:<br>"Create project Alpha, due July 1 to July 10"<br>"Add a reminder 2 weeks before Alpha to call the electrician"</p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="mTitle"></h3>
+    <div id="mContent"></div>
+    <div class="modal-btns">
+      <button id="mClose">Close</button>
+      <button class="confirm" id="mConfirm" style="display:none">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLAUDE_API = "https://api.anthropic.com/v1/messages";
+const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+let recognition = null, isListening = false, pendingAction = null;
+
+const $ = id => document.getElementById(id);
+function save() { localStorage.setItem('projects', JSON.stringify(projects)); }
+
+function setStatus(label, red) {
+  $('sLabel').textContent = label;
+  $('sDot').className = 'status-dot' + (red ? ' red' : '');
+}
+
+function calIcon(size=13) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#185FA5" stroke-width="1.8">
+    <rect x="3" y="4" width="18" height="17" rx="2"/>
+    <line x1="3" y1="9" x2="21" y2="9"/>
+    <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
+    <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function gcalUrl(title, dateStr, details) {
+  if (!dateStr) return null;
+  const pad = n => String(n).padStart(2,'0');
+  const d = new Date(dateStr + 'T12:00:00');
+  const fmt = dt => `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}`;
+  const end = new Date(d); end.setDate(end.getDate()+1);
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${fmt(d)}/${fmt(end)}&details=${encodeURIComponent(details||'')}`;
+}
+
+function gcalProjectUrl(p) {
+  if (!p.startDate || !p.endDate) return null;
+  const pad = n => String(n).padStart(2,'0');
+  const fmt = s => { const d=new Date(s+'T12:00:00'); return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`; };
+  const end = new Date(p.endDate+'T12:00:00'); end.setDate(end.getDate()+1);
+  const endFmt = `${end.getFullYear()}${pad(end.getMonth()+1)}${pad(end.getDate())}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Project: '+p.name)}&dates=${fmt(p.startDate)}/${endFmt}&details=${encodeURIComponent('Project window: '+p.startDate+' to '+p.endDate)}`;
+}
+
+function fmt(s) {
+  if (!s) return '—';
+  const [y,m,d] = s.split('-');
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m)-1]+' '+parseInt(d)+', '+y;
+}
+
+function render() {
+  const grid = $('grid');
+  if (!projects.length) { grid.innerHTML = '<div class="empty">No projects yet.<br>Try: "Create a project called MR.Smith"</div>'; return; }
+  grid.innerHTML = projects.map((p,pi) => {
+    const pUrl = gcalProjectUrl(p);
+    return `<div class="project-card">
+      <div class="project-header">
+        <div class="avatar">${p.initials}</div>
+        <div><div class="project-name">${p.name}</div><div class="project-dates">${p.startDate ? fmt(p.startDate)+' → '+fmt(p.endDate) : 'No dates set'}</div></div>
+        <span class="badge">Active</span>
+      </div>
+      ${pUrl ? `<div class="gcal-row"><a href="${pUrl}" target="_blank" class="gcal-btn">${calIcon(13)} Add to Google Calendar</a></div>` : ''}
+      <div class="reminders-list">
+        ${p.reminders.length ? p.reminders.map((r,ri) => {
+          const rUrl = gcalUrl('['+p.name+'] '+r.note, r.date, 'Reminder for project: '+p.name);
+          return `<div class="reminder-item">
+            <div class="rdot ${new Date(r.date)>=new Date()?'dot-up':'dot-done'}"></div>
+            <div style="flex:1"><div class="rtext">${r.note}</div><div class="rdate">${fmt(r.date)}</div></div>
+            <div class="r-actions">
+              ${rUrl ? `<a href="${rUrl}" target="_blank" class="gcal-small">${calIcon(11)} Google Cal</a>` : ''}
+              <button class="done-btn" onclick="toggleDone(${pi},${ri})">✓</button>
+            </div>
+          </div>`;
+        }).join('') : '<div style="font-size:13px;color:#bbb;padding:4px 0">No reminders yet</div>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.toggleDone = (pi, ri) => { projects[pi].reminders[ri].done = !projects[pi].reminders[ri].done; save(); render(); };
+
+function showModal(title, content, withConfirm, onConfirm) {
+  $('mTitle').textContent = title;
+  $('mContent').innerHTML = content;
+  $('mConfirm').style.display = withConfirm ? 'block' : 'none';
+  pendingAction = onConfirm || null;
+  $('overlay').classList.add('open');
+}
+
+$('mClose').onclick = () => { $('overlay').classList.remove('open'); pendingAction = null; };
+$('mConfirm').onclick = () => { if (pendingAction) { pendingAction(); pendingAction = null; } $('overlay').classList.remove('open'); };
+
+function startListening() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { setStatus('Not supported', true); $('tText').textContent = 'Speech recognition not supported. Please type below.'; $('tText').style.color='#D85A30'; return; }
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.onresult = e => {
+    const t = Array.from(e.results).map(r=>r[0].transcript).join('');
+    $('tText').textContent = t;
+    $('tText').style.fontStyle = 'normal';
+    $('tText').style.color = '#1a1a1a';
+    if (e.results[e.results.length-1].isFinal) { stopListening(); handleInput(t); }
+  };
+  recognition.onerror = () => { stopListening(); setStatus('Mic error', true); };
+  recognition.onend = () => { if (isListening) stopListening(); };
+  isListening = true;
+  $('micBtn').classList.add('listening');
+  setStatus('Listening...', false);
+  $('tText').textContent = 'Listening...';
+  $('tText').style.fontStyle = 'italic';
+  $('tText').style.color = '#aaa';
+  recognition.start();
+}
+
+function stopListening() {
+  isListening = false;
+  $('micBtn').classList.remove('listening');
+  setStatus('Ready', false);
+  if (recognition) { try { recognition.stop(); } catch(e){} }
+}
+
+$('micBtn').onclick = () => { if (isListening) stopListening(); else startListening(); };
+$('sendBtn').onclick = () => { const v=$('typeIn').value.trim(); if(!v) return; $('tText').textContent=v; $('tText').style.fontStyle='normal'; $('tText').style.color='#1a1a1a'; $('typeIn').value=''; handleInput(v); };
+$('typeIn').onkeydown = e => { if(e.key==='Enter') $('sendBtn').click(); };
+
+async function handleInput(text) {
+  if (!text || text==='Listening...') return;
+  setStatus('Thinking...', false);
+  const sys = `You are a voice-command parser for a project reminder app. Return ONLY valid JSON, no explanation.
+Current projects: ${JSON.stringify(projects.map(p=>({name:p.name,startDate:p.startDate,endDate:p.endDate})))}
+Today: ${new Date().toISOString().split('T')[0]}
+Commands:
+1. Create project → {"action":"create_project","name":"...","startDate":"YYYY-MM-DD","endDate":"YYYY-MM-DD"}
+2. Add reminder → {"action":"add_reminder","projectName":"...","reminderDate":"YYYY-MM-DD","note":"..."}
+   For "X weeks/days before [project]": compute date from project endDate.
+3. Unknown → {"action":"unknown","message":"..."}
+Return ONLY the JSON object.`;
+  try {
+    const res = await fetch(CLAUDE_API, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,system:sys,messages:[{role:'user',content:text}]})
+    });
+    const data = await res.json();
+    const raw = data.content?.map(i=>i.text||'').join('').trim();
+    const parsed = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    setStatus('Ready', false);
+    handleAction(parsed);
+  } catch(e) {
+    setStatus('Ready', false);
+    showModal('Could not understand', `<p style="font-size:14px;color:#888">Try:<br>• "Create project Alpha, due July 1 to July 10"<br>• "Add reminder 2 weeks before Alpha to call electrician"</p>`, false);
+  }
+}
+
+function handleAction(parsed) {
+  if (parsed.action === 'create_project') {
+    showModal(`Create "${parsed.name}"?`,
+      `<label>Project name</label><input id="c_n" value="${parsed.name}"/>
+       <label>Start date</label><input id="c_s" type="date" value="${parsed.startDate||''}"/>
+       <label>End date</label><input id="c_e" type="date" value="${parsed.endDate||''}"/>`,
+      true, () => {
+        const n=$('c_n').value, s=$('c_s').value, e=$('c_e').value;
+        projects.push({name:n,startDate:s,endDate:e,reminders:[],initials:n.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)});
+        save(); render();
+      });
+  } else if (parsed.action === 'add_reminder') {
+    const proj = projects.find(p=>p.name.toLowerCase()===parsed.projectName?.toLowerCase()||p.name.toLowerCase().includes(parsed.projectName?.toLowerCase()));
+    if (!proj) { showModal('Project not found',`<p style="font-size:14px;color:#888">No project named "<strong>${parsed.projectName}</strong>" found.</p>`,false); return; }
+    showModal(`Add reminder to "${proj.name}"?`,
+      `<label>Date</label><input id="r_d" type="date" value="${parsed.reminderDate||''}"/>
+       <label>Note</label><input id="r_n" value="${parsed.note||'Reminder'}"/>`,
+      true, () => {
+        proj.reminders.push({date:$('r_d').value,note:$('r_n').value,done:false});
+        save(); render();
+      });
+  } else {
+    showModal('Not sure I understood',`<p style="font-size:14px;color:#888">${parsed.message||'Please try again.'}</p>`,false);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
