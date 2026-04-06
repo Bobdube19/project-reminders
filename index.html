@@ -1,54 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="theme-color" content="#ffffff"/>
-<title>Project Reminders</title>
+<title>Rappels de Projets</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; min-height: 100vh; padding: 1rem; color: #1a1a1a; }
   .app { max-width: 600px; margin: 0 auto; }
-  h1 { font-size: 20px; font-weight: 600; margin-bottom: 1.25rem; color: #1a1a1a; }
   .header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
-  .mic-btn { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #ddd; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-  .mic-btn:active { transform: scale(0.95); }
+  h1 { font-size: 20px; font-weight: 600; color: #1a1a1a; }
+  .mic-btn { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid #ddd; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
   .mic-btn.listening { background: #fff5f2; border-color: #D85A30; animation: pulse 1.2s infinite; }
   .mic-btn svg { width: 24px; height: 24px; }
   @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  .lang-toggle { display: flex; gap: 4px; margin-left: auto; }
+  .lang-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid #ddd; background: #fff; font-size: 12px; cursor: pointer; color: #888; }
+  .lang-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   .status { font-size: 13px; color: #888; display: flex; align-items: center; gap: 6px; }
-  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1D9E75; display: inline-block; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #1D9E75; }
   .status-dot.red { background: #D85A30; }
-  .transcript-box { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; min-height: 50px; font-size: 14px; color: #555; display: flex; align-items: center; gap: 10px; }
-  .transcript-text { flex: 1; }
-  .type-row { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+  .status-dot.orange { background: #EF9F27; }
+  .transcript-box { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; min-height: 52px; font-size: 14px; color: #555; display: flex; align-items: center; gap: 10px; }
+  .type-row { display: flex; gap: 8px; margin-bottom: 1rem; }
   .type-row input { flex: 1; border: 1px solid #e5e5e5; border-radius: 10px; padding: 10px 14px; font-size: 14px; background: #fff; color: #1a1a1a; outline: none; }
   .type-row input:focus { border-color: #378ADD; }
-  .send-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-size: 14px; cursor: pointer; color: #1a1a1a; white-space: nowrap; }
+  .send-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid #ddd; background: #fff; font-size: 14px; cursor: pointer; color: #1a1a1a; }
   .send-btn:active { background: #f0f0f0; }
+  .examples-box { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 12px 16px; margin-bottom: 1.25rem; }
+  .examples-title { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .example-chip { display: inline-block; background: #f0f0ee; border-radius: 99px; padding: 4px 10px; font-size: 12px; color: #555; margin: 3px 3px 3px 0; cursor: pointer; border: none; }
+  .example-chip:active { background: #e0e0de; }
   .section-label { font-size: 11px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
   .project-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 14px; padding: 1rem 1.1rem; margin-bottom: 12px; }
-  .project-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .project-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
   .avatar { width: 38px; height: 38px; border-radius: 50%; background: #E6F1FB; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #185FA5; flex-shrink: 0; }
   .project-name { font-size: 15px; font-weight: 600; color: #1a1a1a; }
   .project-dates { font-size: 12px; color: #888; margin-top: 2px; }
-  .badge { font-size: 11px; padding: 2px 9px; border-radius: 99px; margin-left: auto; background: #EAF3DE; color: #3B6D11; font-weight: 500; }
-  .gcal-row { margin: 4px 0 10px; display: flex; justify-content: flex-end; }
+  .badge { font-size: 11px; padding: 2px 9px; border-radius: 99px; margin-left: auto; font-weight: 500; }
+  .badge-active { background: #EAF3DE; color: #3B6D11; }
+  .badge-done { background: #f0f0ee; color: #888; }
+  .project-actions { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
   .gcal-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 5px 11px; border-radius: 8px; border: 1px solid #B5D4F4; background: #E6F1FB; color: #185FA5; text-decoration: none; cursor: pointer; }
-  .gcal-btn svg { width: 13px; height: 13px; }
+  .complete-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 5px 11px; border-radius: 8px; background: #EAF3DE; color: #3B6D11; cursor: pointer; border: 1px solid #C0DD97; }
+  .delete-btn { display: inline-flex; align-items: center; font-size: 12px; padding: 5px 11px; border-radius: 8px; background: #FCEBEB; color: #A32D2D; cursor: pointer; border: 1px solid #F7C1C1; margin-left: auto; }
   .reminders-list { display: flex; flex-direction: column; gap: 7px; }
   .reminder-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; background: #f8f8f6; border-radius: 10px; font-size: 13px; }
   .rdot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
   .dot-up { background: #D85A30; }
   .dot-done { background: #bbb; }
   .rtext { flex: 1; color: #1a1a1a; line-height: 1.5; }
-  .rdate { font-size: 11px; color: #999; }
-  .r-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .rdate { font-size: 11px; color: #999; margin-top: 2px; }
+  .r-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
   .gcal-small { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; border-radius: 7px; border: 1px solid #B5D4F4; background: #E6F1FB; color: #185FA5; text-decoration: none; white-space: nowrap; }
-  .gcal-small svg { width: 11px; height: 11px; }
-  .done-btn { background: none; border: none; cursor: pointer; font-size: 14px; color: #bbb; padding: 0 2px; }
+  .done-btn { background: none; border: none; cursor: pointer; font-size: 15px; color: #bbb; padding: 0 2px; }
+  .rdel-btn { background: none; border: none; cursor: pointer; font-size: 13px; color: #ddd; padding: 0 2px; }
   .empty { text-align: center; padding: 2.5rem 1rem; color: #aaa; font-size: 14px; line-height: 1.8; }
-  .hint { font-size: 12px; color: #bbb; text-align: center; margin-top: 1rem; line-height: 1.7; }
+  .ai-response { background: #f0f7ff; border: 1px solid #B5D4F4; border-radius: 12px; padding: 12px 16px; margin-bottom: 1rem; font-size: 14px; color: #185FA5; display: none; }
   .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
   .overlay.open { display: flex; }
   .modal { background: #fff; border-radius: 16px; padding: 1.4rem; width: 100%; max-width: 340px; }
@@ -58,6 +67,9 @@
   .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
   .modal-btns button { padding: 8px 18px; border-radius: 8px; border: 1px solid #ddd; background: #fff; font-size: 14px; cursor: pointer; }
   .modal-btns .confirm { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .days-badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: #FAECE7; color: #993C1D; margin-left: 6px; }
+  .days-badge.soon { background: #FAEEDA; color: #854F0B; }
+  .days-badge.ok { background: #EAF3DE; color: #3B6D11; }
 </style>
 </head>
 <body>
@@ -71,23 +83,31 @@
         <line x1="8" y1="22" x2="16" y2="22"/>
       </svg>
     </button>
-    <h1>Project Reminders</h1>
-    <div class="status"><span class="status-dot" id="sDot"></span><span id="sLabel">Ready</span></div>
+    <h1 id="appTitle">Rappels de Projets</h1>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btnFR" onclick="setLang('fr')">FR</button>
+      <button class="lang-btn" id="btnEN" onclick="setLang('en')">EN</button>
+    </div>
   </div>
 
   <div class="transcript-box">
-    <span class="transcript-text" id="tText" style="font-style:italic;color:#aaa">Tap the mic and speak...</span>
+    <span id="tText" style="font-style:italic;color:#aaa;flex:1">Appuyez sur le micro et parlez...</span>
   </div>
 
   <div class="type-row">
-    <input type="text" id="typeIn" placeholder='Or type: "Create project MR.Smith, due Aug 8-15 2026"' />
-    <button class="send-btn" id="sendBtn">Send ↗</button>
+    <input type="text" id="typeIn" placeholder="ex: Nouveau chantier chez les Tremblay, fin août" />
+    <button class="send-btn" id="sendBtn">↗</button>
   </div>
 
-  <div class="section-label">Projects & Reminders</div>
-  <div id="grid"><div class="empty">No projects yet.<br>Try: "Create a project called MR.Smith"</div></div>
+  <div class="examples-box">
+    <div class="examples-title" id="exTitle">Exemples</div>
+    <div id="examplesContainer"></div>
+  </div>
 
-  <p class="hint">Say things like:<br>"Create project Alpha, due July 1 to July 10"<br>"Add a reminder 2 weeks before Alpha to call the electrician"</p>
+  <div class="ai-response" id="aiResponse"></div>
+
+  <div class="section-label" id="projLabel">Projets & Rappels</div>
+  <div id="grid"><div class="empty" id="emptyMsg">Aucun projet. Essayez: "Nouveau chantier chez M. Smith"</div></div>
 </div>
 
 <div class="overlay" id="overlay">
@@ -95,38 +115,132 @@
     <h3 id="mTitle"></h3>
     <div id="mContent"></div>
     <div class="modal-btns">
-      <button id="mClose">Close</button>
-      <button class="confirm" id="mConfirm" style="display:none">Confirm</button>
+      <button id="mClose">Annuler</button>
+      <button class="confirm" id="mConfirm" style="display:none">Confirmer</button>
     </div>
   </div>
 </div>
 
 <script>
-const CLAUDE_API = "https://api.anthropic.com/v1/messages";
-const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+const API = "https://api.anthropic.com/v1/messages";
+const projects = JSON.parse(localStorage.getItem('proj_v3') || '[]');
 let recognition = null, isListening = false, pendingAction = null;
+let currentLang = localStorage.getItem('lang') || 'fr';
 
 const $ = id => document.getElementById(id);
-function save() { localStorage.setItem('projects', JSON.stringify(projects)); }
+function save() { localStorage.setItem('proj_v3', JSON.stringify(projects)); }
+function saveLang() { localStorage.setItem('lang', currentLang); }
 
-function setStatus(label, red) {
-  $('sLabel').textContent = label;
-  $('sDot').className = 'status-dot' + (red ? ' red' : '');
+const UI = {
+  fr: {
+    title: 'Rappels de Projets',
+    micPlaceholder: 'Appuyez sur le micro et parlez...',
+    inputPlaceholder: 'ex: Nouveau chantier chez les Tremblay, fin août',
+    exTitle: 'Exemples',
+    projLabel: 'Projets & Rappels',
+    emptyMsg: 'Aucun projet. Essayez: "Nouveau chantier chez M. Smith"',
+    send: '↗',
+    cancel: 'Annuler',
+    confirm: 'Confirmer',
+    listening: 'À l\'écoute...',
+    thinking: 'Réflexion...',
+    ready: 'Prêt',
+    active: 'Actif',
+    done: 'Terminé',
+    noReminders: 'Aucun rappel',
+    addToCal: 'Google Agenda',
+    markComplete: '✓ Terminer',
+    delete: '✕ Supprimer',
+    overdue: 'en retard',
+    daysLeft: 'j restants',
+    examples: [
+      'Nouveau chantier chez les Tremblay, fin août',
+      'Rappelle-moi d\'appeler l\'électricien 2 semaines avant Tremblay',
+      'Combien de jours avant le chantier Tremblay?',
+      'Marquer Tremblay comme terminé',
+      'Quels rappels cette semaine?',
+      'Supprimer le rappel électricien pour Tremblay'
+    ]
+  },
+  en: {
+    title: 'Project Reminders',
+    micPlaceholder: 'Tap the mic and speak naturally...',
+    inputPlaceholder: 'e.g. New job for the Tremblays, due end of August',
+    exTitle: 'Try saying',
+    projLabel: 'Projects & Reminders',
+    emptyMsg: 'No projects yet. Try: "New job for Mr. Smith, due August 8 to 15"',
+    send: '↗',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    listening: 'Listening...',
+    thinking: 'Thinking...',
+    ready: 'Ready',
+    active: 'Active',
+    done: 'Done',
+    noReminders: 'No reminders yet',
+    addToCal: 'Google Cal',
+    markComplete: '✓ Complete',
+    delete: '✕ Delete',
+    overdue: 'overdue',
+    daysLeft: 'd left',
+    examples: [
+      'New job for the Tremblays, done by end of August',
+      'Remind me to call the electrician 2 weeks before Tremblay',
+      'How many days until the Tremblay job?',
+      'Mark Tremblay as complete',
+      'What reminders do I have this week?',
+      'Delete the electrician reminder for Tremblay'
+    ]
+  }
+};
+
+function t() { return UI[currentLang]; }
+
+function setLang(lang) {
+  currentLang = lang;
+  saveLang();
+  $('btnFR').className = 'lang-btn' + (lang==='fr'?' active':'');
+  $('btnEN').className = 'lang-btn' + (lang==='en'?' active':'');
+  $('appTitle').textContent = t().title;
+  $('tText').textContent = t().micPlaceholder;
+  $('typeIn').placeholder = t().inputPlaceholder;
+  $('exTitle').textContent = t().exTitle;
+  $('projLabel').textContent = t().projLabel;
+  $('mClose').textContent = t().cancel;
+  $('mConfirm').textContent = t().confirm;
+  const sLabel = $('sLabel');
+  if (sLabel) sLabel.textContent = t().ready;
+  renderExamples();
+  render();
+}
+
+function renderExamples() {
+  $('examplesContainer').innerHTML = t().examples.map(ex =>
+    `<button class="example-chip" onclick="tryExample(this)">${ex}</button>`
+  ).join('');
+}
+
+function setStatus(label, color) {
+  $('sLabel') && ($('sLabel').textContent = label);
+  const dot = $('sDot');
+  if (dot) dot.className = 'status-dot' + (color==='red'?' red':color==='orange'?' orange':'');
+}
+
+function showAIResponse(msg) {
+  const el = $('aiResponse');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 5000);
 }
 
 function calIcon(size=13) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#185FA5" stroke-width="1.8">
-    <rect x="3" y="4" width="18" height="17" rx="2"/>
-    <line x1="3" y1="9" x2="21" y2="9"/>
-    <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
-    <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
-  </svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/><line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/></svg>`;
 }
 
 function gcalUrl(title, dateStr, details) {
   if (!dateStr) return null;
   const pad = n => String(n).padStart(2,'0');
-  const d = new Date(dateStr + 'T12:00:00');
+  const d = new Date(dateStr+'T12:00:00');
   const fmt = dt => `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}`;
   const end = new Date(d); end.setDate(end.getDate()+1);
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${fmt(d)}/${fmt(end)}&details=${encodeURIComponent(details||'')}`;
@@ -138,77 +252,131 @@ function gcalProjectUrl(p) {
   const fmt = s => { const d=new Date(s+'T12:00:00'); return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`; };
   const end = new Date(p.endDate+'T12:00:00'); end.setDate(end.getDate()+1);
   const endFmt = `${end.getFullYear()}${pad(end.getMonth()+1)}${pad(end.getDate())}`;
-  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Project: '+p.name)}&dates=${fmt(p.startDate)}/${endFmt}&details=${encodeURIComponent('Project window: '+p.startDate+' to '+p.endDate)}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Projet: '+p.name)}&dates=${fmt(p.startDate)}/${endFmt}&details=${encodeURIComponent('Fenêtre projet: '+p.startDate+' au '+p.endDate)}`;
 }
 
-function fmt(s) {
+function fmtDate(s) {
   if (!s) return '—';
   const [y,m,d] = s.split('-');
-  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m)-1]+' '+parseInt(d)+', '+y;
+  const mFR = ['jan','fév','mar','avr','mai','juin','juil','août','sep','oct','nov','déc'];
+  const mEN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const months = currentLang==='fr' ? mFR : mEN;
+  return months[parseInt(m)-1]+' '+parseInt(d)+', '+y;
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  return Math.ceil((new Date(dateStr) - new Date()) / 86400000);
+}
+
+function daysBadge(dateStr) {
+  const d = daysUntil(dateStr);
+  if (d === null) return '';
+  if (d < 0) return `<span class="days-badge">${t().overdue}</span>`;
+  if (d <= 7) return `<span class="days-badge">${d} ${t().daysLeft}</span>`;
+  if (d <= 14) return `<span class="days-badge soon">${d} ${t().daysLeft}</span>`;
+  return `<span class="days-badge ok">${d} ${t().daysLeft}</span>`;
 }
 
 function render() {
   const grid = $('grid');
-  if (!projects.length) { grid.innerHTML = '<div class="empty">No projects yet.<br>Try: "Create a project called MR.Smith"</div>'; return; }
+  if (!projects.length) {
+    grid.innerHTML = `<div class="empty">${t().emptyMsg}</div>`;
+    return;
+  }
   grid.innerHTML = projects.map((p,pi) => {
     const pUrl = gcalProjectUrl(p);
+    const active = !p.completed;
     return `<div class="project-card">
       <div class="project-header">
         <div class="avatar">${p.initials}</div>
-        <div><div class="project-name">${p.name}</div><div class="project-dates">${p.startDate ? fmt(p.startDate)+' → '+fmt(p.endDate) : 'No dates set'}</div></div>
-        <span class="badge">Active</span>
+        <div style="flex:1">
+          <div class="project-name">${p.name}${p.endDate ? ' '+daysBadge(p.endDate) : ''}</div>
+          <div class="project-dates">${p.startDate ? fmtDate(p.startDate)+' → '+fmtDate(p.endDate) : '—'}</div>
+        </div>
+        <span class="badge ${active?'badge-active':'badge-done'}">${active?t().active:t().done}</span>
       </div>
-      ${pUrl ? `<div class="gcal-row"><a href="${pUrl}" target="_blank" class="gcal-btn">${calIcon(13)} Add to Google Calendar</a></div>` : ''}
+      <div class="project-actions">
+        ${pUrl ? `<a href="${pUrl}" target="_blank" class="gcal-btn">${calIcon(12)} ${t().addToCal}</a>` : ''}
+        ${active ? `<button class="complete-btn" onclick="completeProject(${pi})">${t().markComplete}</button>` : ''}
+        <button class="delete-btn" onclick="deleteProject(${pi})">${t().delete}</button>
+      </div>
       <div class="reminders-list">
-        ${p.reminders.length ? p.reminders.map((r,ri) => {
-          const rUrl = gcalUrl('['+p.name+'] '+r.note, r.date, 'Reminder for project: '+p.name);
-          return `<div class="reminder-item">
-            <div class="rdot ${new Date(r.date)>=new Date()?'dot-up':'dot-done'}"></div>
-            <div style="flex:1"><div class="rtext">${r.note}</div><div class="rdate">${fmt(r.date)}</div></div>
+        ${p.reminders && p.reminders.length ? p.reminders.map((r,ri) => {
+          const rUrl = gcalUrl('['+p.name+'] '+r.note, r.date, 'Rappel pour: '+p.name);
+          return `<div class="reminder-item" style="${r.done?'opacity:0.5':''}">
+            <div class="rdot ${!r.done && new Date(r.date)>=new Date()?'dot-up':'dot-done'}"></div>
+            <div style="flex:1">
+              <div class="rtext" style="${r.done?'text-decoration:line-through':''}">${r.note}</div>
+              <div class="rdate">${fmtDate(r.date)}</div>
+            </div>
             <div class="r-actions">
-              ${rUrl ? `<a href="${rUrl}" target="_blank" class="gcal-small">${calIcon(11)} Google Cal</a>` : ''}
-              <button class="done-btn" onclick="toggleDone(${pi},${ri})">✓</button>
+              ${rUrl ? `<a href="${rUrl}" target="_blank" class="gcal-small">${calIcon(11)} Cal</a>` : ''}
+              <button class="done-btn" onclick="toggleDone(${pi},${ri})">${r.done?'↩':'✓'}</button>
+              <button class="rdel-btn" onclick="deleteReminder(${pi},${ri})">✕</button>
             </div>
           </div>`;
-        }).join('') : '<div style="font-size:13px;color:#bbb;padding:4px 0">No reminders yet</div>'}
+        }).join('') : `<div style="font-size:13px;color:#bbb;padding:4px 0">${t().noReminders}</div>`}
       </div>
     </div>`;
   }).join('');
 }
 
-window.toggleDone = (pi, ri) => { projects[pi].reminders[ri].done = !projects[pi].reminders[ri].done; save(); render(); };
+window.toggleDone = (pi,ri) => { projects[pi].reminders[ri].done=!projects[pi].reminders[ri].done; save(); render(); };
+window.deleteReminder = (pi,ri) => {
+  const msg = currentLang==='fr' ? 'Supprimer ce rappel?' : 'Delete this reminder?';
+  if(confirm(msg)) { projects[pi].reminders.splice(ri,1); save(); render(); }
+};
+window.completeProject = (pi) => {
+  const p = projects[pi];
+  const msg = currentLang==='fr' ? `Marquer "${p.name}" comme terminé?` : `Mark "${p.name}" as complete?`;
+  showModal(msg, `<p style="font-size:14px;color:#888">${currentLang==='fr'?'Le projet sera marqué comme terminé.':'This will mark the project as done.'}</p>`, true, () => {
+    p.completed = true; save(); render();
+    showAIResponse(currentLang==='fr' ? `"${p.name}" marqué comme terminé!` : `"${p.name}" marked as complete!`);
+  });
+};
+window.deleteProject = (pi) => {
+  const msg = currentLang==='fr' ? `Supprimer "${projects[pi].name}"?` : `Delete "${projects[pi].name}"?`;
+  showModal(msg, `<p style="font-size:14px;color:#888">${currentLang==='fr'?'Ceci supprimera le projet et tous ses rappels.':'This will permanently delete the project and all reminders.'}</p>`, true, () => {
+    const name = projects[pi].name;
+    projects.splice(pi,1); save(); render();
+    showAIResponse(currentLang==='fr' ? `"${name}" supprimé.` : `"${name}" deleted.`);
+  });
+};
 
 function showModal(title, content, withConfirm, onConfirm) {
   $('mTitle').textContent = title;
   $('mContent').innerHTML = content;
+  $('mClose').textContent = t().cancel;
+  $('mConfirm').textContent = t().confirm;
   $('mConfirm').style.display = withConfirm ? 'block' : 'none';
   pendingAction = onConfirm || null;
   $('overlay').classList.add('open');
 }
-
 $('mClose').onclick = () => { $('overlay').classList.remove('open'); pendingAction = null; };
 $('mConfirm').onclick = () => { if (pendingAction) { pendingAction(); pendingAction = null; } $('overlay').classList.remove('open'); };
 
+function tryExample(btn) { $('typeIn').value = btn.textContent; $('sendBtn').click(); }
+
 function startListening() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { setStatus('Not supported', true); $('tText').textContent = 'Speech recognition not supported. Please type below.'; $('tText').style.color='#D85A30'; return; }
+  if (!SR) { $('tText').textContent = currentLang==='fr'?'Non supporté. Tapez ci-dessous.':'Not supported. Please type below.'; return; }
   recognition = new SR();
-  recognition.lang = 'en-US';
+  recognition.lang = currentLang === 'fr' ? 'fr-CA' : 'en-US';
   recognition.interimResults = true;
   recognition.continuous = false;
   recognition.onresult = e => {
-    const t = Array.from(e.results).map(r=>r[0].transcript).join('');
-    $('tText').textContent = t;
+    const tx = Array.from(e.results).map(r=>r[0].transcript).join('');
+    $('tText').textContent = tx;
     $('tText').style.fontStyle = 'normal';
     $('tText').style.color = '#1a1a1a';
-    if (e.results[e.results.length-1].isFinal) { stopListening(); handleInput(t); }
+    if (e.results[e.results.length-1].isFinal) { stopListening(); handleInput(tx); }
   };
-  recognition.onerror = () => { stopListening(); setStatus('Mic error', true); };
+  recognition.onerror = () => { stopListening(); };
   recognition.onend = () => { if (isListening) stopListening(); };
   isListening = true;
   $('micBtn').classList.add('listening');
-  setStatus('Listening...', false);
-  $('tText').textContent = 'Listening...';
+  $('tText').textContent = t().listening;
   $('tText').style.fontStyle = 'italic';
   $('tText').style.color = '#aaa';
   recognition.start();
@@ -217,68 +385,181 @@ function startListening() {
 function stopListening() {
   isListening = false;
   $('micBtn').classList.remove('listening');
-  setStatus('Ready', false);
   if (recognition) { try { recognition.stop(); } catch(e){} }
 }
 
 $('micBtn').onclick = () => { if (isListening) stopListening(); else startListening(); };
-$('sendBtn').onclick = () => { const v=$('typeIn').value.trim(); if(!v) return; $('tText').textContent=v; $('tText').style.fontStyle='normal'; $('tText').style.color='#1a1a1a'; $('typeIn').value=''; handleInput(v); };
-$('typeIn').onkeydown = e => { if(e.key==='Enter') $('sendBtn').click(); };
+$('sendBtn').onclick = () => {
+  const v = $('typeIn').value.trim();
+  if (!v) return;
+  $('tText').textContent = v;
+  $('tText').style.fontStyle = 'normal';
+  $('tText').style.color = '#1a1a1a';
+  $('typeIn').value = '';
+  handleInput(v);
+};
+$('typeIn').onkeydown = e => { if (e.key==='Enter') $('sendBtn').click(); };
 
 async function handleInput(text) {
-  if (!text || text==='Listening...') return;
-  setStatus('Thinking...', false);
-  const sys = `You are a voice-command parser for a project reminder app. Return ONLY valid JSON, no explanation.
-Current projects: ${JSON.stringify(projects.map(p=>({name:p.name,startDate:p.startDate,endDate:p.endDate})))}
-Today: ${new Date().toISOString().split('T')[0]}
-Commands:
-1. Create project → {"action":"create_project","name":"...","startDate":"YYYY-MM-DD","endDate":"YYYY-MM-DD"}
-2. Add reminder → {"action":"add_reminder","projectName":"...","reminderDate":"YYYY-MM-DD","note":"..."}
-   For "X weeks/days before [project]": compute date from project endDate.
-3. Unknown → {"action":"unknown","message":"..."}
-Return ONLY the JSON object.`;
+  if (!text || text === t().listening) return;
+  $('tText').textContent = t().thinking;
+  $('tText').style.color = '#aaa';
+
+  const today = new Date().toISOString().split('T')[0];
+  const sys = `You are a smart bilingual (French and English) voice assistant for a Quebec contractor's project reminder app. The user may speak in French or English — understand both perfectly, including Quebec French expressions.
+
+Today's date: ${today}
+Current language preference: ${currentLang === 'fr' ? 'French' : 'English'}
+Current projects: ${JSON.stringify(projects.map(p=>({name:p.name,startDate:p.startDate,endDate:p.endDate,completed:p.completed,reminders:p.reminders})))}
+
+Return ONLY a valid JSON object. No explanation, no markdown.
+
+Possible actions:
+1. {"action":"create_project","name":"CLIENT NAME","startDate":"YYYY-MM-DD or null","endDate":"YYYY-MM-DD or null"}
+2. {"action":"add_reminder","projectName":"MATCHING PROJECT NAME","reminderDate":"YYYY-MM-DD","note":"what to do"}
+3. {"action":"complete_project","projectName":"..."}
+4. {"action":"delete_project","projectName":"..."}
+5. {"action":"delete_reminder","projectName":"...","reminderNote":"partial note text"}
+6. {"action":"answer","message":"your answer in the same language the user spoke"}
+7. {"action":"unknown","message":"friendly suggestion in the same language the user spoke"}
+
+Rules:
+- Understand French naturally: "chantier chez les Tremblay", "nouveau client", "rappelle-moi", "fin août", "dans 2 semaines", "d'ici la mi-septembre", "avant la fin du projet"
+- Understand English naturally: "new job for Smith", "remind me to", "end of August", "2 weeks before"
+- ALWAYS respond in the same language the user spoke in the "message" field
+- Client names can be anything — extract the most natural project name
+- Interpret dates naturally in both languages: "fin août"=Aug 31, "mi-septembre"=Sep 15, "la semaine prochaine"=next week, "dans 3 semaines"=3 weeks from today
+- For reminders relative to a project: compute from the project's endDate
+- Match project names fuzzily: "Tremblay" matches "les Tremblay", "Smith" matches "M. Smith"
+- French triggers: "nouveau chantier", "nouveau projet", "nouveau client", "ajouter un client" → create_project
+- French reminder triggers: "rappelle-moi", "un rappel pour", "ajoute un rappel" → add_reminder
+- French complete triggers: "marquer comme terminé", "c'est fini", "job terminé" → complete_project
+- For questions ("combien de jours", "c'est quand", "qu'est-ce que j'ai cette semaine"), use action "answer" and compute the answer from project data
+- Always be helpful and interpret charitably
+
+Return ONLY the JSON.`;
+
   try {
-    const res = await fetch(CLAUDE_API, {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,system:sys,messages:[{role:'user',content:text}]})
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        system: sys,
+        messages: [{role:'user', content: text}]
+      })
     });
     const data = await res.json();
     const raw = data.content?.map(i=>i.text||'').join('').trim();
     const parsed = JSON.parse(raw.replace(/```json|```/g,'').trim());
-    setStatus('Ready', false);
+    $('tText').textContent = text;
+    $('tText').style.color = '#1a1a1a';
     handleAction(parsed);
   } catch(e) {
-    setStatus('Ready', false);
-    showModal('Could not understand', `<p style="font-size:14px;color:#888">Try:<br>• "Create project Alpha, due July 1 to July 10"<br>• "Add reminder 2 weeks before Alpha to call electrician"</p>`, false);
+    $('tText').textContent = text;
+    $('tText').style.color = '#1a1a1a';
+    showAIResponse(currentLang==='fr' ? "Désolé, je n'ai pas compris. Réessayez." : "Sorry, I didn't catch that. Try again.");
   }
 }
 
 function handleAction(parsed) {
   if (parsed.action === 'create_project') {
-    showModal(`Create "${parsed.name}"?`,
-      `<label>Project name</label><input id="c_n" value="${parsed.name}"/>
-       <label>Start date</label><input id="c_s" type="date" value="${parsed.startDate||''}"/>
-       <label>End date</label><input id="c_e" type="date" value="${parsed.endDate||''}"/>`,
+    const name = parsed.name;
+    const ini = name.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const titleTxt = currentLang==='fr' ? `Créer le projet "${name}"?` : `Create project "${name}"?`;
+    const nameLbl = currentLang==='fr' ? 'Nom du client / projet' : 'Client / project name';
+    const startLbl = currentLang==='fr' ? 'Date de début (optionnel)' : 'Start date (optional)';
+    const endLbl = currentLang==='fr' ? 'Date de fin (optionnel)' : 'End date (optional)';
+    showModal(titleTxt,
+      `<label>${nameLbl}</label><input id="c_n" value="${name}"/>
+       <label>${startLbl}</label><input id="c_s" type="date" value="${parsed.startDate||''}"/>
+       <label>${endLbl}</label><input id="c_e" type="date" value="${parsed.endDate||''}"/>`,
       true, () => {
         const n=$('c_n').value, s=$('c_s').value, e=$('c_e').value;
-        projects.push({name:n,startDate:s,endDate:e,reminders:[],initials:n.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)});
+        const i2 = n.split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+        projects.unshift({name:n, startDate:s||null, endDate:e||null, reminders:[], initials:i2, completed:false});
         save(); render();
+        showAIResponse(currentLang==='fr' ? `Projet "${n}" créé!` : `Project "${n}" created!`);
       });
+
   } else if (parsed.action === 'add_reminder') {
-    const proj = projects.find(p=>p.name.toLowerCase()===parsed.projectName?.toLowerCase()||p.name.toLowerCase().includes(parsed.projectName?.toLowerCase()));
-    if (!proj) { showModal('Project not found',`<p style="font-size:14px;color:#888">No project named "<strong>${parsed.projectName}</strong>" found.</p>`,false); return; }
-    showModal(`Add reminder to "${proj.name}"?`,
-      `<label>Date</label><input id="r_d" type="date" value="${parsed.reminderDate||''}"/>
-       <label>Note</label><input id="r_n" value="${parsed.note||'Reminder'}"/>`,
+    const proj = findProject(parsed.projectName);
+    if (!proj) {
+      showAIResponse(currentLang==='fr' ? `Aucun projet "${parsed.projectName}" trouvé. Créez-le d'abord.` : `No project matching "${parsed.projectName}" found. Create it first.`);
+      return;
+    }
+    const titleTxt = currentLang==='fr' ? `Rappel pour "${proj.name}"?` : `Add reminder to "${proj.name}"?`;
+    const dateLbl = currentLang==='fr' ? 'Date' : 'Date';
+    const noteLbl = currentLang==='fr' ? 'Quoi faire' : 'What to do';
+    showModal(titleTxt,
+      `<label>${dateLbl}</label><input id="r_d" type="date" value="${parsed.reminderDate||''}"/>
+       <label>${noteLbl}</label><input id="r_n" value="${parsed.note||''}"/>`,
       true, () => {
-        proj.reminders.push({date:$('r_d').value,note:$('r_n').value,done:false});
+        proj.reminders.push({date:$('r_d').value, note:$('r_n').value, done:false});
         save(); render();
+        showAIResponse(currentLang==='fr' ? `Rappel ajouté à "${proj.name}"!` : `Reminder added to "${proj.name}"!`);
       });
+
+  } else if (parsed.action === 'complete_project') {
+    const proj = findProject(parsed.projectName);
+    if (!proj) { showAIResponse(currentLang==='fr'?`Projet "${parsed.projectName}" introuvable.`:`No project matching "${parsed.projectName}" found.`); return; }
+    window.completeProject(projects.indexOf(proj));
+
+  } else if (parsed.action === 'delete_project') {
+    const idx = findProjectIndex(parsed.projectName);
+    if (idx===-1) { showAIResponse(currentLang==='fr'?`Projet "${parsed.projectName}" introuvable.`:`No project matching "${parsed.projectName}" found.`); return; }
+    window.deleteProject(idx);
+
+  } else if (parsed.action === 'delete_reminder') {
+    const proj = findProject(parsed.projectName);
+    if (!proj) { showAIResponse(currentLang==='fr'?'Projet introuvable.':'Project not found.'); return; }
+    const ri = proj.reminders.findIndex(r => r.note.toLowerCase().includes((parsed.reminderNote||'').toLowerCase()));
+    if (ri===-1) { showAIResponse(currentLang==='fr'?'Rappel introuvable. Soyez plus précis.':'Reminder not found. Try being more specific.'); return; }
+    const msg = currentLang==='fr' ? `Supprimer ce rappel?` : 'Delete this reminder?';
+    showModal(msg, `<p style="font-size:14px;color:#888">"${proj.reminders[ri].note}" — ${fmtDate(proj.reminders[ri].date)}</p>`, true, () => {
+      proj.reminders.splice(ri,1); save(); render();
+      showAIResponse(currentLang==='fr'?'Rappel supprimé.':'Reminder deleted.');
+    });
+
+  } else if (parsed.action === 'answer') {
+    showAIResponse(parsed.message);
+
   } else {
-    showModal('Not sure I understood',`<p style="font-size:14px;color:#888">${parsed.message||'Please try again.'}</p>`,false);
+    showAIResponse(parsed.message || (currentLang==='fr'?"Je n'ai pas compris. Réessayez.":"I didn't understand. Try rephrasing."));
   }
 }
 
+function findProject(name) {
+  if (!name) return null;
+  const n = name.toLowerCase();
+  return projects.find(p =>
+    p.name.toLowerCase()===n ||
+    p.name.toLowerCase().includes(n) ||
+    n.includes(p.name.toLowerCase()) ||
+    similarity(p.name.toLowerCase(), n) > 0.5
+  );
+}
+
+function findProjectIndex(name) {
+  if (!name) return -1;
+  const n = name.toLowerCase();
+  return projects.findIndex(p =>
+    p.name.toLowerCase()===n ||
+    p.name.toLowerCase().includes(n) ||
+    n.includes(p.name.toLowerCase()) ||
+    similarity(p.name.toLowerCase(), n) > 0.5
+  );
+}
+
+function similarity(a, b) {
+  const longer = a.length>b.length?a:b, shorter = a.length>b.length?b:a;
+  if (!longer.length) return 1.0;
+  let m=0; for (let i=0;i<shorter.length;i++) if(longer.includes(shorter[i])) m++;
+  return m/longer.length;
+}
+
+setLang(currentLang);
 render();
 </script>
 </body>
